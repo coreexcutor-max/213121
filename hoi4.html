@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Hearts of Iron IV</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body {
+      overflow: hidden;
+      background: #14171a;
+      font-family: Impact, 'Arial Black', sans-serif;
+      height: 100vh;
+      width: 100vw;
+    }
+    .cat {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #ff2a2a;
+      font-size: 42px;
+      text-shadow: 3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
+      z-index: 10;
+      width: 90%;
+    }
+    .hint {
+      position: fixed;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      color: #ffd166;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgm" src="music.mp3" autoplay loop></audio>
+
+  <div class="message">
+    ВАШ КОМПЬЮТЕР КОЛОНИЗИРОВАН БРИТАНЦАМИ!<br>
+    BLOODY HELL, ПОРА ПОКОРМИТЬ КОТА!
+  </div>
+
+  <div class="hint">Кликните по экрану, если музыка не началась автоматически • Нажмите ESC или F11</div>
+
+  <script>
+    const NUM_CATS = 20;
+    const CAT_SIZE = 140;
+    const cats = [];
+
+    for (let i = 0; i < NUM_CATS; i++) {
+      const img = document.createElement('img');
+      img.src = 'cat.png';
+      img.className = 'cat';
+      document.body.appendChild(img);
+
+      cats.push({
+        el: img,
+        x: Math.random() * (window.innerWidth - CAT_SIZE),
+        y: Math.random() * (window.innerHeight - CAT_SIZE),
+        dx: (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 7),
+        dy: (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 7)
+      });
+    }
+
+    function animate() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      for (const c of cats) {
+        c.x += c.dx;
+        c.y += c.dy;
+
+        if (c.x <= 0 || c.x + CAT_SIZE >= w) {
+          c.dx = -c.dx;
+          c.dy += (Math.random() - 0.5) * 3;
+        }
+        if (c.y <= 0 || c.y + CAT_SIZE >= h) {
+          c.dy = -c.dy;
+          c.dx += (Math.random() - 0.5) * 3;
+        }
+
+        c.el.style.transform = `translate(${c.x}px, ${c.y}px)`;
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    const audio = document.getElementById('bgm');
+    document.addEventListener('click', () => {
+      audio.play();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        audio.pause();
+        window.close();
+      }
+    });
+  </script>
+</body>
+</html>
